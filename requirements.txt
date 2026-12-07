@@ -1,0 +1,17 @@
+# Core runtime & data
+openpyxl==3.1.5
+python-dotenv==1.0.1
+
+# Embeddings & Vector DB (lightweight ONNX, no PyTorch)
+fastembed>=0.5.0
+chromadb>=0.5.23
+
+# LLM (Groq free tier)
+groq==0.13.1
+
+# Web UI & Server
+fastapi==0.115.6
+uvicorn==0.34.0
+
+# Testing
+pytest==8.3.4
