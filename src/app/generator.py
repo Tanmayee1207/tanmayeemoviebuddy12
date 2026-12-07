@@ -61,7 +61,11 @@ def _fallback_why(match: dict[str, Any]) -> str:
     return hook or f"Matches your request in {match.get('language')} ({match.get('type')})."
 
 
-def answer_for_ui(query: str, retriever: MovieRetriever | None = None) -> dict[str, Any]:
+def answer_for_ui(
+    query: str,
+    retriever: MovieRetriever | None = None,
+    retriever_factory: Any = None,
+) -> dict[str, Any]:
     """Full Phase 4 + 5 + 6 pipeline returning structured data for UI cards."""
     guard = check_input_guardrails(query)
     if not guard.allowed:
@@ -76,7 +80,8 @@ def answer_for_ui(query: str, retriever: MovieRetriever | None = None) -> dict[s
             "relax_actions": [],
         }
 
-    retriever = retriever or MovieRetriever()
+    if retriever is None:
+        retriever = retriever_factory() if retriever_factory is not None else MovieRetriever()
     retrieval_result = retriever.retrieve(query, top_k=5)
     matches = retrieval_result.get("matches", [])
 

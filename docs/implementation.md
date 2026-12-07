@@ -103,7 +103,11 @@ This implementation plan translates [problemStatement.md](file:///c:/Users/Tanma
 
 ## Phase 9: Deploy on Render
 
-- **Task:** Configure `render.yaml` / Render Web Service (free tier, 512 MB RAM), include the pre-built ChromaDB directory (or build it during the build step), set `GROQ_API_KEY` in Render environment variables, and deploy.
+- **Task:** Configure [render.yaml](file:///c:/Users/Tanmayee%20Satish/OneDrive/Desktop/moviebuddy/render.yaml) and Render Web Service (free tier, 512 MB RAM):
+  - Bind immediately to `0.0.0.0:$PORT` with 1 worker (`uvicorn src.app.server:app --host 0.0.0.0 --port $PORT --workers 1`).
+  - Lazy-load FastEmbed (`BAAI/bge-small-en-v1.5`, `threads=1`) on the first valid search request so Render's port check passes immediately and RAM stays under 512 MB.
+  - Use the committed `data/chroma/` directory as-is (no index rebuild on startup).
+  - Configure environment variables in Render (`GROQ_API_KEY` as secret, `GROQ_MODEL=openai/gpt-oss-20b`, `GROQ_TEMPERATURE=0.2`, `GROQ_MAX_TOKENS=500`, `PYTHON_VERSION=3.11.9`, `ANONYMIZED_TELEMETRY=False`).
 - **Goal:** Make Movie Buddy publicly accessible on a live Render URL within free-tier memory and compute limits.
 - **Exit Criteria:**
   - App is live on a public Render URL.

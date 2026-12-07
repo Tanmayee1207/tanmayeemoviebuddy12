@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import gc
 import json
 import re
 from dataclasses import dataclass, field
@@ -9,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 import chromadb
+from chromadb.config import Settings
 from fastembed import TextEmbedding
 
 CHROMA_DIR = Path("data/chroma")
@@ -146,9 +148,14 @@ class MovieRetriever:
     """Hybrid retriever over the persisted ChromaDB collection."""
 
     def __init__(self, chroma_dir: Path = CHROMA_DIR, collection_name: str = COLLECTION_NAME) -> None:
-        self.embedder = TextEmbedding(model_name=MODEL_NAME)
-        self.client = chromadb.PersistentClient(path=str(chroma_dir))
+        # Limit ONNX threads and disable Chroma telemetry to fit Render's 512 MB RAM tier
+        self.embedder = TextEmbedding(model_name=MODEL_NAME, threads=1)
+        self.client = chromadb.PersistentClient(
+            path=str(chroma_dir),
+            settings=Settings(anonymized_telemetry=False),
+        )
         self.collection = self.client.get_collection(name=collection_name)
+        gc.collect()
 
     def retrieve(self, query: str, top_k: int = 5) -> dict[str, Any]:
         pf = parse_query_filters(query)
